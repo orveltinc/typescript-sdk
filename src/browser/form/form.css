@@ -1,0 +1,31 @@
+/*
+ * Styles for the iframe and modal the opinion form draws on the host page. Edit this file, then run
+ * `moon run business-sdk:generate-styles` to regenerate form-styles.gen.ts.
+ *
+ * Every rule is wrapped in :where() so it has zero specificity: any selector on the host page
+ * overrides it. The output stays unlayered, so it still beats layered resets such as Tailwind's
+ * preflight. Theme values are inlined, so the host page's own Tailwind theme cannot change it.
+ * Use only utilities that compile to plain properties; the generator refuses var(), @property and
+ * @layer in the output. Write shadows and borders as arbitrary properties for that reason.
+ */
+@import 'tailwindcss/theme.css' theme(reference inline);
+
+:where(.orvelt-iframe, .orvelt-modal__iframe) {
+  @apply block w-full [border:0];
+}
+
+:where(.orvelt-modal) {
+  /* Restates the dialog centering that CSS resets such as Tailwind's `* { margin: 0 }` remove. */
+  @apply fixed inset-0 m-auto box-border h-fit overflow-hidden rounded-xl p-0 [border:0];
+  @apply max-h-[min(40rem,calc(100dvh-2rem))] w-[min(36rem,calc(100vw-2rem))] max-w-none;
+  @apply bg-[Canvas] [box-shadow:0_24px_64px_rgb(0_0_0/0.3)];
+  @apply backdrop:bg-[rgb(0_0_0/0.5)];
+}
+
+:where(.orvelt-modal__iframe) {
+  @apply max-h-[min(40rem,calc(100dvh-2rem))];
+}
+
+:where(html:has(.orvelt-modal[open])) {
+  @apply overflow-hidden;
+}

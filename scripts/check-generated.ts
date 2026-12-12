@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkStyles } from './styles/check.ts';
 
 const packageRoot = new URL('../', import.meta.url);
 const generatedDirectory = new URL('../src/generated/', import.meta.url);
@@ -47,7 +48,7 @@ export async function compareDirectories(expectedDirectory: string, actualDirect
 }
 
 async function checkGeneratedArtifacts() {
-  const differences: string[] = [];
+  const differences: string[] = await checkStyles();
   // The standalone SDK repository regenerates from its committed OpenAPI document.
   // In the monorepo, also check that document against the live public contracts.
   if (hasMonorepoContracts) {
@@ -89,7 +90,7 @@ async function checkGeneratedArtifacts() {
     );
   }
 
-  console.log('The committed Business SDK is current with openapi.json.');
+  console.log('The committed Business SDK is current with openapi.json and its stylesheets.');
 }
 
 if (import.meta.main) {

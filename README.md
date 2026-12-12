@@ -46,6 +46,24 @@ document.querySelector('#open-feedback')?.addEventListener('click', () => void e
 
 Closing an `open()` modal keeps the visitor's progress; reopening resumes it. After a submission, the next `open()` starts a new opinion. In your own modal, call `embed.unmount()` when you are done with the form.
 
+For a public display of submitted opinions, mount the separate widget and keep its cleanup handle:
+
+```ts
+import { mountOpinionWidget } from '@orvelt/business';
+
+const unmountOpinions = mountOpinionWidget('#opinions', {
+  projectId: 'PROJECT_UUID',
+  onSubmitted: ({ isPrivate }) => console.log({ isPrivate }),
+  onError: (error) => console.error(error),
+});
+
+// On component unmount or navigation:
+unmountOpinions();
+```
+
+The equivalent standalone namespace helper is `orveltEmbed.mountOpinions(target, options)`.
+**Write an opinion** opens the form in a modal over your page, so visitors never leave it.
+
 ### Appearance
 
 ```ts
@@ -200,7 +218,7 @@ Pass `signal` in per-call options to cancel a request. The SDK does not automati
 
 ## Embedded opinion forms
 
-Register exact host origins under **Delivery → Embedded form**, then install the npm browser SDK and call `configure({ projectId })` followed by `mount(container)`. Orvelt handles visitor sessions; question and project-setting edits remain authenticated Business operations.
+Register exact host origins under **Delivery → Widgets**, then install the npm browser SDK and call `configure({ projectId })` followed by `mount(container)`. Orvelt handles visitor sessions; question and project-setting edits remain authenticated Business operations.
 
 Pass optional `attributes` to `configure()` to attach arbitrary JSON metadata to the opinion, for example `attributes: { orderId: 'order-42', context: { tags: ['checkout'] } }`. Objects, arrays, primitives, and `null` are supported. Attributes are returned by the Business API, not public reviews, and do not establish identity or verification. Do not include secrets. Reopening with `sessionUrl` keeps that session's original attributes.
 

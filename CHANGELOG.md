@@ -1,3 +1,15 @@
+## @orvelt/business@0.1.11
+
+### Show your opinions on your website
+
+The new opinions widget shows a project's public opinions on your own website. Visitors can sort them, show only verified opinions or opinions with photos, search them, and write their own in a form that opens over your page. Find the embed code on the new Showcase page.
+
+In the TypeScript SDK, `mountOpinionWidget` places the widget in an element and `opinionWidgetUrl` builds its address. `orveltEmbed.mountOpinions` does the same from the standalone script.
+
+### Preverified links past the allowance
+
+Growth and Scale keep issuing links past a project's monthly allowance, billed per extra link, so the links list now returns `canIssue` to say whether another link can be issued. Launch still stops at its allowance.
+
 ## @orvelt/business@0.1.10
 
 ### Project end dates and visibility
