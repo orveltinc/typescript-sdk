@@ -696,6 +696,7 @@ export const zLinkListResponse = z.object({
   }),
   used: z.int().gte(0).lte(9007199254740991),
   limit: z.int().gte(0).lte(9007199254740991),
+  canIssue: z.boolean(),
   periodStart: z.iso
     .datetime()
     .regex(

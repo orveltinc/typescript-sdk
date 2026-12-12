@@ -1,7 +1,7 @@
 {
   "info": {
     "title": "Orvelt Business SDK",
-    "version": "0.1.10",
+    "version": "0.1.11",
     "description": "Curated SDK subset of the Business REST API. Every operation requires an organization-wide API key in the x-api-key header."
   },
   "servers": [
@@ -2703,6 +2703,9 @@
                       "minimum": 0,
                       "maximum": 9007199254740991
                     },
+                    "canIssue": {
+                      "type": "boolean"
+                    },
                     "periodStart": {
                       "anyOf": [
                         {
@@ -2733,6 +2736,7 @@
                     "pagination",
                     "used",
                     "limit",
+                    "canIssue",
                     "periodStart",
                     "periodEnd"
                   ]

@@ -779,6 +779,7 @@ export type LinkListResponses = {
     };
     used: number;
     limit: number;
+    canIssue: boolean;
     periodStart: string | null;
     periodEnd: string | null;
   };

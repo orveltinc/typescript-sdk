@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { runInNewContext } from 'node:vm';
-import { attachOpinionEmbed, orveltEmbed, opinionEmbedUrl } from '../../src/index';
+import {
+  attachOpinionEmbed,
+  mountOpinionWidget,
+  opinionEmbedUrl,
+  opinionWidgetUrl,
+  orveltEmbed,
+} from '../../src/index';
 import { buildOpinionEmbedScript } from '../../scripts/build-browser';
 
 function fixture() {
@@ -343,6 +349,7 @@ describe('frontend-only opinion embed', () => {
     const context: { OrveltEmbed?: typeof orveltEmbed } = {};
     runInNewContext(source, context);
     expect(typeof context.OrveltEmbed?.configure).toBe('function');
+    expect(typeof context.OrveltEmbed?.mountOpinions).toBe('function');
     const original = context.OrveltEmbed;
     runInNewContext(source, context);
     expect(context.OrveltEmbed).toBe(original);
@@ -410,6 +417,133 @@ describe('presentation options', () => {
     send(message);
     expect(closed).toBe(1);
     detach();
+  });
+});
+
+describe('public opinions widget', () => {
+  it('builds the display URL with encoded starting view and appearance options', () => {
+    const url = new URL(
+      opinionWidgetUrl({
+        projectId,
+        origin: 'https://staging.orvelt.com',
+        appearance: { accentColor: '#4F6', colorScheme: 'dark' },
+        sort: 'helpful',
+        verification: 'verified',
+        media: 'photos',
+      }),
+    );
+    expect(url.searchParams.get('sort')).toBe('helpful');
+    expect(url.searchParams.get('verification')).toBe('verified');
+    expect(url.searchParams.get('media')).toBe('photos');
+    expect(url.pathname).toBe(`/embed/opinions/${projectId}`);
+    expect(url.searchParams.get('accent')).toBe('#44ff66');
+    expect(url.searchParams.get('theme')).toBe('dark');
+    expect(url.searchParams.has('radius')).toBe(false);
+  });
+
+  it('refuses a radius, since the display has a fixed shape', () => {
+    const appearance = { radius: 8 } as Parameters<typeof opinionWidgetUrl>[0]['appearance'];
+    expect(() => opinionWidgetUrl({ projectId, appearance })).toThrow(/fixed shape/);
+  });
+
+  it('leaves default order and filters out of the URL and refuses unknown ones', () => {
+    const url = new URL(
+      opinionWidgetUrl({ projectId, sort: 'newest', verification: 'all', media: 'all' }),
+    );
+    expect([...url.searchParams.keys()]).toEqual([]);
+    const sort = 'rating' as Parameters<typeof opinionWidgetUrl>[0]['sort'];
+    expect(() => opinionWidgetUrl({ projectId, sort })).toThrow(/sort must be/);
+  });
+
+  it('opens the opinion form over the host page only when its own widget asks, then refreshes it', () =>
+    withDocument(async ({ document, dialogs, send }) => {
+      const made: FakeElement[] = [];
+      const create = document.createElement;
+      document.createElement = (tag: string) => {
+        const element = create(tag);
+        made.push(element);
+        return element;
+      };
+      const target = create('div');
+      target.isConnected = true;
+      const submissions: { isPrivate: boolean }[] = [];
+      const cleanup = mountOpinionWidget(target as unknown as HTMLElement, {
+        projectId,
+        onSubmitted: (result) => submissions.push(result),
+      });
+      const widget = made.find((element) => element.tag === 'iframe')!;
+      expect(new URL(widget.src).searchParams.get('modal')).toBe('host');
+      const refreshes: { message: unknown; origin: string }[] = [];
+      widget.contentWindow = {
+        postMessage: (message: unknown, origin: string) => refreshes.push({ message, origin }),
+      } as unknown as FakeElement['contentWindow'];
+
+      const request = { source: 'orvelt-opinion-embed', type: 'open-opinion-requested' };
+      const forged = new Event('message');
+      Object.assign(forged, {
+        data: request,
+        origin: 'https://attacker.example',
+        source: widget.contentWindow,
+      });
+      (document.defaultView as EventTarget).dispatchEvent(forged);
+      expect(dialogs()).toEqual([]);
+
+      send(widget, request);
+      await Promise.resolve();
+      const [dialog] = dialogs();
+      expect(dialog.open).toBe(true);
+      const form = made.filter((element) => element.tag === 'iframe')[1];
+      expect(new URL(form.src).pathname).toBe(`/embed/opinion/${projectId}`);
+
+      // Only the form can report a submission; the display widget cannot fake one.
+      send(widget, { source: 'orvelt-opinion-embed', type: 'opinion-submitted', isPrivate: true });
+      expect(submissions).toEqual([]);
+      send(form, { source: 'orvelt-opinion-embed', type: 'opinion-submitted', isPrivate: false });
+      expect(submissions).toEqual([{ isPrivate: false }]);
+      expect(refreshes).toEqual([
+        {
+          message: { source: 'orvelt-opinion-host', type: 'opinions-changed' },
+          origin: 'https://orvelt.com',
+        },
+      ]);
+
+      cleanup();
+      expect(widget.isConnected).toBe(false);
+      expect(dialog.isConnected).toBe(false);
+    }));
+
+  it('cancels readiness errors after ready and ignores them after disposal', () => {
+    const { target, host, frames, timeouts } = managedFixture();
+    const errors: Error[] = [];
+    const cleanup = mountOpinionWidget(target, {
+      projectId,
+      onError: (error) => errors.push(error),
+    });
+    const frame = frames[0] as { contentWindow: object; isConnected: boolean };
+    const readinessTimeout = [...timeouts.values()][0];
+    const ready = new Event('message');
+    Object.assign(ready, {
+      origin: 'https://orvelt.com',
+      source: frame.contentWindow,
+      data: { source: 'orvelt-opinion-embed', type: 'opinion-ready' },
+    });
+    host.dispatchEvent(ready);
+    expect(timeouts.size).toBe(0);
+    expect(errors).toEqual([]);
+    cleanup();
+    readinessTimeout();
+    expect(errors).toEqual([]);
+    expect(frame.isConnected).toBe(false);
+  });
+
+  it('exposes the same mount helper on the standalone namespace', () => {
+    expect(orveltEmbed.mountOpinions).toBe(mountOpinionWidget);
+  });
+
+  it('rejects a return URL, which the display has no tab to offer from', () => {
+    // Plain-JavaScript callers get no type checking, so the option must not be silently ignored.
+    const options = { projectId, returnUrl: 'https://example.com/thanks' };
+    expect(() => opinionWidgetUrl(options)).toThrow(/returnUrl/);
   });
 });
 

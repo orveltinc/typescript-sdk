@@ -1,0 +1,3 @@
+// Generated from form.css by scripts/styles/generate.ts. Edit form.css instead.
+export const formStyles =
+  ':where(.orvelt-iframe,.orvelt-modal__iframe){display:block;border:0;width:100%}:where(.orvelt-modal){position:fixed;box-sizing:border-box;overflow:hidden;background-color:canvas;border:0;border-radius:.75rem;width:min(36rem,100vw - 2rem);max-width:none;height:-moz-fit-content;height:fit-content;max-height:min(40rem,100dvh - 2rem);margin:auto;padding:0;inset:0;box-shadow:0 24px 64px #0000004d}:where(.orvelt-modal)::backdrop{background-color:#00000080}:where(.orvelt-modal__iframe){max-height:min(40rem,100dvh - 2rem)}:where(html:has(.orvelt-modal[open])){overflow:hidden}';

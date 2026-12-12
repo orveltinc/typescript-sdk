@@ -91,9 +91,23 @@ tasks:
       - bun
       - node
 
+  generate-styles:
+    description: 'Compile the browser SDK Tailwind stylesheets into generated modules.'
+    command: bun run scripts/styles/generate.ts
+    inputs:
+      - package.json
+      - scripts/styles/**/*
+      - src/browser/**/*.css
+    outputs:
+      - src/browser/**/*-styles.gen.ts
+    options:
+      cache: false
+    toolchains: bun
+
   generate:
-    description: 'Generate the curated OpenAPI document and Hey API SDK.'
+    description: 'Generate the curated OpenAPI document, Hey API SDK and browser styles.'
     deps:
+      - ~:generate-styles
       - ~:generate-sdk
     inputs:
       - openapi-ts.config.ts
@@ -106,24 +120,38 @@ tasks:
     outputs:
       - openapi.json
       - src/generated/**/*
+      - src/browser/**/*-styles.gen.ts
     options:
       cache: false
     toolchains: bun
 
   check-generated:
-    description: 'Verify the committed OpenAPI document and SDK are current.'
+    description: 'Verify the committed OpenAPI document, SDK and browser styles are current.'
     command: bun run scripts/check-generated.ts
     inputs:
       - openapi-ts.config.ts
       - openapi.json
       - package.json
       - scripts/**/*
+      - src/browser/**/*
       - src/constants.ts
       - src/generated/**/*
       - /packages/storefront-contract/src/**/*
       - /packages/business-contract/src/**/*
       - /packages/events/src/**/*
     toolchains: bun
+
+  studio:
+    description: 'Start the widget studio on http://localhost:3040: the opinions widget with demo data, no API.'
+    command: vite --config scripts/studio/vite.config.ts
+    inputs:
+      - scripts/studio/**/*
+      - /apps/storefront/src/studio/**/*
+      - /apps/storefront/src/features/opinions-widget/**/*
+    env:
+      NODE_ENV: development
+    toolchains: bun
+    preset: server
 
   build:
     description: 'Regenerate and compile the publishable ESM package.'
