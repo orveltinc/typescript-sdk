@@ -1,7 +1,7 @@
 {
   "info": {
     "title": "Orvelt Business SDK",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "description": "Curated SDK subset of the Business REST API. Every operation requires an organization-wide API key in the x-api-key header."
   },
   "servers": [
@@ -458,28 +458,21 @@
         "description": "Reserve the link for a Stripe customer. It works once that customer's payment succeeds in the project's connected Stripe account."
       },
       "Purchase": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/StripePurchase"
-          }
-        ],
-        "description": "The integration that confirms a purchase link, keyed by `provider`.",
-        "discriminator": {
-          "propertyName": "provider",
-          "mapping": {
-            "stripe": "#/components/schemas/StripePurchase"
-          }
-        }
-      },
-      "StripePurchase": {
         "type": "object",
         "properties": {
           "provider": {
             "type": "string",
-            "const": "stripe"
+            "enum": [
+              "stripe",
+              "square",
+              "toast",
+              "lightspeed",
+              "clover",
+              "shopify"
+            ]
           },
           "customerId": {
-            "description": "The Stripe customer (`cus_…`), or null when the payment had none.",
+            "description": "The provider's customer, or null when the payment named none.",
             "type": [
               "string",
               "null"
@@ -490,7 +483,7 @@
           "provider",
           "customerId"
         ],
-        "description": "A purchase confirmed by Stripe."
+        "description": "The integration that confirms a purchase link."
       },
       "__schema0": {
         "anyOf": [
@@ -722,16 +715,8 @@
                             "type": "array",
                             "items": {
                               "type": "string",
-                              "enum": [
-                                "Trust",
-                                "Reliability",
-                                "Experience",
-                                "Safety",
-                                "Personalization",
-                                "Fairness",
-                                "Identity",
-                                "Outcome"
-                              ]
+                              "minLength": 1,
+                              "maxLength": 30
                             }
                           },
                           "priority": {
@@ -914,17 +899,10 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": [
-                        "Trust",
-                        "Reliability",
-                        "Experience",
-                        "Safety",
-                        "Personalization",
-                        "Fairness",
-                        "Identity",
-                        "Outcome"
-                      ]
-                    }
+                      "minLength": 1,
+                      "maxLength": 30
+                    },
+                    "description": "Names of the project’s tags this question measures: Trust, Reliability, Experience, Safety, Personalization, Fairness, Identity, Outcome, or a tag the business created."
                   },
                   "isAutoTags": {
                     "description": "Defaults to true when tags are omitted. Sending tags selects manual tagging.",
@@ -1149,16 +1127,8 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": [
-                              "Trust",
-                              "Reliability",
-                              "Experience",
-                              "Safety",
-                              "Personalization",
-                              "Fairness",
-                              "Identity",
-                              "Outcome"
-                            ]
+                            "minLength": 1,
+                            "maxLength": 30
                           }
                         },
                         "priority": {
@@ -1339,17 +1309,10 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": [
-                        "Trust",
-                        "Reliability",
-                        "Experience",
-                        "Safety",
-                        "Personalization",
-                        "Fairness",
-                        "Identity",
-                        "Outcome"
-                      ]
-                    }
+                      "minLength": 1,
+                      "maxLength": 30
+                    },
+                    "description": "Names of the project’s tags this question measures: Trust, Reliability, Experience, Safety, Personalization, Fairness, Identity, Outcome, or a tag the business created."
                   },
                   "isAutoTags": {
                     "type": "boolean",
@@ -1480,16 +1443,8 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": [
-                              "Trust",
-                              "Reliability",
-                              "Experience",
-                              "Safety",
-                              "Personalization",
-                              "Fairness",
-                              "Identity",
-                              "Outcome"
-                            ]
+                            "minLength": 1,
+                            "maxLength": 30
                           }
                         },
                         "priority": {
@@ -1800,17 +1755,10 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": [
-                        "Trust",
-                        "Reliability",
-                        "Experience",
-                        "Safety",
-                        "Personalization",
-                        "Fairness",
-                        "Identity",
-                        "Outcome"
-                      ]
-                    }
+                      "minLength": 1,
+                      "maxLength": 30
+                    },
+                    "description": "Names of the project’s tags this question measures: Trust, Reliability, Experience, Safety, Personalization, Fairness, Identity, Outcome, or a tag the business created."
                   },
                   "isAutoTags": {
                     "type": "boolean",
@@ -1950,16 +1898,8 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": [
-                              "Trust",
-                              "Reliability",
-                              "Experience",
-                              "Safety",
-                              "Personalization",
-                              "Fairness",
-                              "Identity",
-                              "Outcome"
-                            ]
+                            "minLength": 1,
+                            "maxLength": 30
                           }
                         },
                         "priority": {
@@ -2103,7 +2043,7 @@
       "post": {
         "operationId": "link.create",
         "summary": "Create a delivery link",
-        "description": "Create a delivery link for one customer: an invite they can use at once, or with `purchase`, a link reserved for a customer of a connected integration until they pay. Optionally notify them. Each project can notify the same customer once every 48 hours.",
+        "description": "Issue a verification to one customer’s email as a delivery link: an invite they can use at once, or with `purchase`, a link reserved for a customer of a connected integration until they pay. Each counts toward the project’s monthly verifications. Notifying the customer is optional and free. A customer already notified within 48 hours is not notified again: the link is still issued, and `notifyError` says so.",
         "tags": [
           "Project Delivery"
         ],
@@ -2461,6 +2401,7 @@
               "type": "string",
               "enum": [
                 "all",
+                "open",
                 "awaiting_payment",
                 "issued",
                 "clicked",
@@ -3409,6 +3350,47 @@
                               }
                             ]
                           },
+                          "editedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "resolution": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addressed",
+                                      "resolved",
+                                      "unresolved"
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  }
+                                },
+                                "required": [
+                                  "status",
+                                  "at"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "verificationType": {
                             "anyOf": [
                               {
@@ -3419,7 +3401,7 @@
                                   "delivery_link",
                                   "qr_permanent",
                                   "qr_rotating",
-                                  "stripe_purchase"
+                                  "purchase"
                                 ]
                               },
                               {
@@ -3556,6 +3538,18 @@
                                 "content": {
                                   "type": "string"
                                 },
+                                "editedAt": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "createdAt": {
                                   "type": "string",
                                   "format": "date-time",
@@ -3594,6 +3588,7 @@
                                 "id",
                                 "opinionId",
                                 "content",
+                                "editedAt",
                                 "createdAt",
                                 "user"
                               ]
@@ -3610,6 +3605,8 @@
                           "privateAt",
                           "createdAt",
                           "publishedAt",
+                          "editedAt",
+                          "resolution",
                           "user",
                           "store",
                           "upvotes",

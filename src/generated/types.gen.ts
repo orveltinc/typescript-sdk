@@ -139,17 +139,12 @@ export type StripePurchaseInput = {
 };
 
 /**
- * The integration that confirms a purchase link, keyed by `provider`.
+ * The integration that confirms a purchase link.
  */
-export type Purchase = StripePurchase;
-
-/**
- * A purchase confirmed by Stripe.
- */
-export type StripePurchase = {
-  provider: 'stripe';
+export type Purchase = {
+  provider: 'stripe' | 'square' | 'toast' | 'lightspeed' | 'clover' | 'shopify';
   /**
-   * The Stripe customer (`cus_…`), or null when the payment had none.
+   * The provider's customer, or null when the payment named none.
    */
   customerId: string | null;
 };
@@ -254,16 +249,7 @@ export type QuestionsListResponses = {
         freeTextPlaceholder?: string;
         freeTextMultiline?: boolean;
       };
-      tags: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags: Array<string>;
       priority: number;
       isAutoPriority: boolean;
       isAutoTags: boolean;
@@ -280,16 +266,10 @@ export type QuestionsListResponse = QuestionsListResponses[keyof QuestionsListRe
 
 export type QuestionsCreateData = {
   body: {
-    tags?: Array<
-      | 'Trust'
-      | 'Reliability'
-      | 'Experience'
-      | 'Safety'
-      | 'Personalization'
-      | 'Fairness'
-      | 'Identity'
-      | 'Outcome'
-    >;
+    /**
+     * Names of the project’s tags this question measures: Trust, Reliability, Experience, Safety, Personalization, Fairness, Identity, Outcome, or a tag the business created.
+     */
+    tags?: Array<string>;
     /**
      * Defaults to true when tags are omitted. Sending tags selects manual tagging.
      */
@@ -389,16 +369,7 @@ export type QuestionsCreateResponses = {
         freeTextPlaceholder?: string;
         freeTextMultiline?: boolean;
       };
-      tags: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags: Array<string>;
       priority: number;
       isAutoPriority: boolean;
       isAutoTags: boolean;
@@ -467,16 +438,10 @@ export type QuestionsDeleteResponse = QuestionsDeleteResponses[keyof QuestionsDe
 
 export type QuestionsUpdateData = {
   body?: {
-    tags?: Array<
-      | 'Trust'
-      | 'Reliability'
-      | 'Experience'
-      | 'Safety'
-      | 'Personalization'
-      | 'Fairness'
-      | 'Identity'
-      | 'Outcome'
-    >;
+    /**
+     * Names of the project’s tags this question measures: Trust, Reliability, Experience, Safety, Personalization, Fairness, Identity, Outcome, or a tag the business created.
+     */
+    tags?: Array<string>;
     /**
      * When true, Orvelt chooses the tags from the question and its options whenever they change. Sending `tags` turns it off.
      */
@@ -557,16 +522,7 @@ export type QuestionsUpdateResponses = {
         freeTextPlaceholder?: string;
         freeTextMultiline?: boolean;
       };
-      tags: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags: Array<string>;
       priority: number;
       isAutoPriority: boolean;
       isAutoTags: boolean;
@@ -581,16 +537,10 @@ export type QuestionsUpdateResponse = QuestionsUpdateResponses[keyof QuestionsUp
 
 export type QuestionsVersionsCreateData = {
   body: {
-    tags?: Array<
-      | 'Trust'
-      | 'Reliability'
-      | 'Experience'
-      | 'Safety'
-      | 'Personalization'
-      | 'Fairness'
-      | 'Identity'
-      | 'Outcome'
-    >;
+    /**
+     * Names of the project’s tags this question measures: Trust, Reliability, Experience, Safety, Personalization, Fairness, Identity, Outcome, or a tag the business created.
+     */
+    tags?: Array<string>;
     /**
      * When true, Orvelt chooses the tags from the question and its options whenever they change. Sending `tags` turns it off.
      */
@@ -673,16 +623,7 @@ export type QuestionsVersionsCreateResponses = {
         freeTextPlaceholder?: string;
         freeTextMultiline?: boolean;
       };
-      tags: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags: Array<string>;
       priority: number;
       isAutoPriority: boolean;
       isAutoTags: boolean;
@@ -706,7 +647,7 @@ export type LinkListData = {
     limit?: number;
     sort?: 'newest' | 'oldest';
     query?: string;
-    status?: 'all' | 'awaiting_payment' | 'issued' | 'clicked' | 'submitted' | 'expired';
+    status?: 'all' | 'open' | 'awaiting_payment' | 'issued' | 'clicked' | 'submitted' | 'expired';
     type?: 'all' | 'invite' | 'purchase';
   };
   url: '/project/{projectId}/link';
@@ -1072,13 +1013,18 @@ export type OpinionsListResponses = {
       privateAt: string | null;
       createdAt: string;
       publishedAt: string | null;
+      editedAt: string | null;
+      resolution: {
+        status: 'addressed' | 'resolved' | 'unresolved';
+        at: string;
+      } | null;
       verificationType?:
         | 'auto'
         | 'visual_evidence'
         | 'delivery_link'
         | 'qr_permanent'
         | 'qr_rotating'
-        | 'stripe_purchase'
+        | 'purchase'
         | null;
       verifiedAt?: string | null;
       verificationId?: string | null;
@@ -1104,6 +1050,7 @@ export type OpinionsListResponses = {
         id: string;
         opinionId: string;
         content: string;
+        editedAt: string | null;
         createdAt: string;
         user: {
           id: string | null;

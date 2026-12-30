@@ -139,26 +139,30 @@ describe.skipIf(!hasMonorepoContracts)('public Business OpenAPI document', () =>
   // Risk: Hey API only generates a narrowed union per provider from a `oneOf` whose discriminator
   // mapping points at real components. A renamed or unnamed variant would silently degrade the
   // SDK's purchase types, or leave a mapping that points nowhere.
-  it('describes purchases as named unions keyed by provider', async () => {
+  // A reservation names one provider's customer, so each provider is a variant; a confirmed purchase
+  // is the same shape from all of them.
+  it('describes a reservation as a union keyed by provider and a purchase as one shape', async () => {
     const document = await generateBusinessOpenApiDocument();
     const schemas = (document.components?.schemas ?? {}) as Record<
       string,
       {
         oneOf?: Array<{ $ref: string }>;
         discriminator?: { propertyName: string; mapping: Record<string, string> };
+        properties?: Record<string, { enum?: string[] }>;
       }
     >;
-    for (const name of ['PurchaseInput', 'Purchase']) {
-      const union = schemas[name];
-      expect(union?.discriminator?.propertyName).toBe('provider');
-      const variants = union?.oneOf?.map(({ $ref }) => $ref) ?? [];
-      expect(Object.values(union?.discriminator?.mapping ?? {}).toSorted()).toEqual(
-        variants.toSorted(),
-      );
-      for (const ref of variants) {
-        expect(schemas[ref.replace('#/components/schemas/', '')]).toBeDefined();
-      }
+    const input = schemas.PurchaseInput;
+    expect(input?.discriminator?.propertyName).toBe('provider');
+    const variants = input?.oneOf?.map(({ $ref }) => $ref) ?? [];
+    expect(Object.values(input?.discriminator?.mapping ?? {}).toSorted()).toEqual(
+      variants.toSorted(),
+    );
+    for (const ref of variants) {
+      expect(schemas[ref.replace('#/components/schemas/', '')]).toBeDefined();
     }
+    expect(schemas.Purchase?.properties?.provider?.enum).toEqual(
+      expect.arrayContaining(['stripe', 'square', 'shopify']),
+    );
   });
 
   it('keeps collections resource-owned and session-only CSV exports out of the SDK', async () => {

@@ -1,3 +1,31 @@
+## @orvelt/business@0.1.12
+
+### Purchases from every provider
+
+The verification method `stripe_purchase` is now `purchase`, in webhooks and in the opinions you list. `@orvelt/business` 0.1.11 and older reject opinions that carry the new value, so update the SDK.
+
+The `StripePurchase` type is now `Purchase`. Its `provider` is `stripe`, `square`, `shopify`, `toast`, `clover`, or `lightspeed`, and its `customerId` is `null` when the payment named no customer. `link.create` still reserves links for Stripe customers only.
+
+Four new webhook topics follow each purchase: `purchase.created`, `purchase.skipped`, `purchase.refunded`, and `purchase.disputed`. They are the same for every provider.
+
+### See where an opinion stands
+
+Opinions now include `resolution`, with a `status` of `addressed`, `resolved`, or `unresolved` and the time it changed, or `null` when nobody has marked the opinion. Opinions and replies also include `editedAt`.
+
+### Questions can use your own tags
+
+`tags` on a question accepts the name of any tag in the project, not only the eight standard ones, so its type is now `string[]`.
+
+### A recent email no longer blocks an invite
+
+A project still emails the same customer at most once every 48 hours, but a new invite inside that time is now issued without an email instead of refused. `link.create` returns the link with `notifiedAt: null` and a `notifyError` instead of `429 LINK_EMAIL_COOLDOWN`. `link.resend` still returns that error.
+
+`link.list` accepts `status: 'open'`, which finds every link its customer can still use, `issued` and `clicked` together.
+
+### More verifications each month
+
+Preverified links are now called **verifications**, and each project gets more a month: 100 on Launch, 1,000 on Growth, and 5,000 on Scale. Every link you issue counts, for an invite or a purchase, emailed or not.
+
 ## @orvelt/business@0.1.11
 
 ### Show your opinions on your website

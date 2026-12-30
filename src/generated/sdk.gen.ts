@@ -108,16 +108,7 @@ export class Versions extends HeyApiClient {
     parameters: {
       projectId: string;
       questionId: string;
-      tags?: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags?: Array<string>;
       isAutoTags?: boolean;
       priority?: number;
       isAutoPriority?: boolean;
@@ -198,16 +189,7 @@ export class Questions extends HeyApiClient {
   public create<ThrowOnError extends boolean = false>(
     parameters: {
       projectId: string;
-      tags?: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags?: Array<string>;
       isAutoTags?: boolean;
       priority?: number;
       isAutoPriority?: boolean;
@@ -316,16 +298,7 @@ export class Questions extends HeyApiClient {
     parameters: {
       projectId: string;
       questionId: string;
-      tags?: Array<
-        | 'Trust'
-        | 'Reliability'
-        | 'Experience'
-        | 'Safety'
-        | 'Personalization'
-        | 'Fairness'
-        | 'Identity'
-        | 'Outcome'
-      >;
+      tags?: Array<string>;
       isAutoTags?: boolean;
       priority?: number;
       isAutoPriority?: boolean;
@@ -388,7 +361,7 @@ export class Link extends HeyApiClient {
       limit?: number;
       sort?: 'newest' | 'oldest';
       query?: string;
-      status?: 'all' | 'awaiting_payment' | 'issued' | 'clicked' | 'submitted' | 'expired';
+      status?: 'all' | 'open' | 'awaiting_payment' | 'issued' | 'clicked' | 'submitted' | 'expired';
       type?: 'all' | 'invite' | 'purchase';
     },
     options?: Options<never, ThrowOnError>,
@@ -421,7 +394,7 @@ export class Link extends HeyApiClient {
   /**
    * Create a delivery link
    *
-   * Create a delivery link for one customer: an invite they can use at once, or with `purchase`, a link reserved for a customer of a connected integration until they pay. Optionally notify them. Each project can notify the same customer once every 48 hours.
+   * Issue a verification to one customer’s email as a delivery link: an invite they can use at once, or with `purchase`, a link reserved for a customer of a connected integration until they pay. Each counts toward the project’s monthly verifications. Notifying the customer is optional and free. A customer already notified within 48 hours is not notified again: the link is still issued, and `notifyError` says so.
    */
   public create<ThrowOnError extends boolean = false>(
     parameters: {
