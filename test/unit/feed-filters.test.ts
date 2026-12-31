@@ -114,7 +114,7 @@ describe('feed filter request serialization', () => {
             createdAt: now,
             updatedAt: now,
           },
-          link: 'https://orvelt.com/stores/example/opinion#qr=credential',
+          link: 'https://orvelt.com/place/example/opinion#qr=credential',
           serverTime: now,
           validFrom: now,
           validUntil: '2026-10-15T00:05:00.000Z',

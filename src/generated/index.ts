@@ -87,7 +87,6 @@ export type {
   QuestionsVersionsCreateResponses,
   Schema0,
   ServiceUnavailableError,
-  StripePurchase,
   StripePurchaseInput,
   SubscribersCountData,
   SubscribersCountError,

@@ -147,17 +147,12 @@ export const zStripePurchaseInput = z.object({
 export const zPurchaseInput = zStripePurchaseInput;
 
 /**
- * A purchase confirmed by Stripe.
+ * The integration that confirms a purchase link.
  */
-export const zStripePurchase = z.object({
-  provider: z.literal('stripe'),
+export const zPurchase = z.object({
+  provider: z.enum(['stripe', 'square', 'toast', 'lightspeed', 'clover', 'shopify']),
   customerId: z.string().nullable(),
 });
-
-/**
- * The integration that confirms a purchase link, keyed by `provider`.
- */
-export const zPurchase = zStripePurchase;
 
 export const zSchema0 = z
   .union([
@@ -244,18 +239,7 @@ export const zQuestionsListResponse = z.object({
         freeTextPlaceholder: z.string().max(120).optional(),
         freeTextMultiline: z.boolean().optional(),
       }),
-      tags: z.array(
-        z.enum([
-          'Trust',
-          'Reliability',
-          'Experience',
-          'Safety',
-          'Personalization',
-          'Fairness',
-          'Identity',
-          'Outcome',
-        ]),
-      ),
+      tags: z.array(z.string().min(1).max(30)),
       priority: z.int().gte(1).lte(100),
       isAutoPriority: z.boolean(),
       isAutoTags: z.boolean(),
@@ -273,21 +257,7 @@ export const zQuestionsListResponse = z.object({
 });
 
 export const zQuestionsCreateBody = z.object({
-  tags: z
-    .array(
-      z.enum([
-        'Trust',
-        'Reliability',
-        'Experience',
-        'Safety',
-        'Personalization',
-        'Fairness',
-        'Identity',
-        'Outcome',
-      ]),
-    )
-    .min(1)
-    .optional(),
+  tags: z.array(z.string().min(1).max(30)).min(1).optional(),
   isAutoTags: z.boolean().optional(),
   priority: z.int().gte(1).lte(100).optional().default(50),
   isAutoPriority: z.boolean().optional().default(true),
@@ -362,18 +332,7 @@ export const zQuestionsCreateResponse = z.object({
       freeTextPlaceholder: z.string().max(120).optional(),
       freeTextMultiline: z.boolean().optional(),
     }),
-    tags: z.array(
-      z.enum([
-        'Trust',
-        'Reliability',
-        'Experience',
-        'Safety',
-        'Personalization',
-        'Fairness',
-        'Identity',
-        'Outcome',
-      ]),
-    ),
+    tags: z.array(z.string().min(1).max(30)),
     priority: z.int().gte(1).lte(100),
     isAutoPriority: z.boolean(),
     isAutoTags: z.boolean(),
@@ -408,21 +367,7 @@ export const zQuestionsDeleteResponse = z.object({
 });
 
 export const zQuestionsUpdateBody = z.object({
-  tags: z
-    .array(
-      z.enum([
-        'Trust',
-        'Reliability',
-        'Experience',
-        'Safety',
-        'Personalization',
-        'Fairness',
-        'Identity',
-        'Outcome',
-      ]),
-    )
-    .min(1)
-    .optional(),
+  tags: z.array(z.string().min(1).max(30)).min(1).optional(),
   isAutoTags: z.boolean().optional(),
   priority: z.int().gte(1).lte(100).optional(),
   isAutoPriority: z.boolean().optional(),
@@ -476,18 +421,7 @@ export const zQuestionsUpdateResponse = z.object({
       freeTextPlaceholder: z.string().max(120).optional(),
       freeTextMultiline: z.boolean().optional(),
     }),
-    tags: z.array(
-      z.enum([
-        'Trust',
-        'Reliability',
-        'Experience',
-        'Safety',
-        'Personalization',
-        'Fairness',
-        'Identity',
-        'Outcome',
-      ]),
-    ),
+    tags: z.array(z.string().min(1).max(30)),
     priority: z.int().gte(1).lte(100),
     isAutoPriority: z.boolean(),
     isAutoTags: z.boolean(),
@@ -502,21 +436,7 @@ export const zQuestionsUpdateResponse = z.object({
 });
 
 export const zQuestionsVersionsCreateBody = z.object({
-  tags: z
-    .array(
-      z.enum([
-        'Trust',
-        'Reliability',
-        'Experience',
-        'Safety',
-        'Personalization',
-        'Fairness',
-        'Identity',
-        'Outcome',
-      ]),
-    )
-    .min(1)
-    .optional(),
+  tags: z.array(z.string().min(1).max(30)).min(1).optional(),
   isAutoTags: z.boolean().optional(),
   priority: z.int().gte(1).lte(100).optional(),
   isAutoPriority: z.boolean().optional(),
@@ -571,18 +491,7 @@ export const zQuestionsVersionsCreateResponse = z.object({
       freeTextPlaceholder: z.string().max(120).optional(),
       freeTextMultiline: z.boolean().optional(),
     }),
-    tags: z.array(
-      z.enum([
-        'Trust',
-        'Reliability',
-        'Experience',
-        'Safety',
-        'Personalization',
-        'Fairness',
-        'Identity',
-        'Outcome',
-      ]),
-    ),
+    tags: z.array(z.string().min(1).max(30)),
     priority: z.int().gte(1).lte(100),
     isAutoPriority: z.boolean(),
     isAutoTags: z.boolean(),
@@ -610,7 +519,7 @@ export const zLinkListQuery = z.object({
   sort: z.enum(['newest', 'oldest']).optional().default('newest'),
   query: z.string().max(200).optional().default(''),
   status: z
-    .enum(['all', 'awaiting_payment', 'issued', 'clicked', 'submitted', 'expired'])
+    .enum(['all', 'open', 'awaiting_payment', 'issued', 'clicked', 'submitted', 'expired'])
     .optional()
     .default('all'),
   type: z.enum(['all', 'invite', 'purchase']).optional().default('all'),
@@ -933,6 +842,22 @@ export const zOpinionsListResponse = z.object({
           /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
         )
         .nullable(),
+      editedAt: z.iso
+        .datetime()
+        .regex(
+          /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+        )
+        .nullable(),
+      resolution: z
+        .object({
+          status: z.enum(['addressed', 'resolved', 'unresolved']),
+          at: z.iso
+            .datetime()
+            .regex(
+              /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+            ),
+        })
+        .nullable(),
       verificationType: z
         .enum([
           'auto',
@@ -940,7 +865,7 @@ export const zOpinionsListResponse = z.object({
           'delivery_link',
           'qr_permanent',
           'qr_rotating',
-          'stripe_purchase',
+          'purchase',
         ])
         .nullish(),
       verifiedAt: z.iso
@@ -975,6 +900,12 @@ export const zOpinionsListResponse = z.object({
           id: z.string(),
           opinionId: z.string(),
           content: z.string(),
+          editedAt: z.iso
+            .datetime()
+            .regex(
+              /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+            )
+            .nullable(),
           createdAt: z.iso
             .datetime()
             .regex(
